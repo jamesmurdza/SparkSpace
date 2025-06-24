@@ -1,0 +1,79 @@
+"use client";
+import { useState } from "react";
+import { Send } from "lucide-react";
+
+const Chat = () => {
+  const [messages, setMessages] = useState([
+    { type: "user", text: "How can I improve my time management skills?" },
+    { type: "user", text: "What are some strategies for effective team leadership?" },
+    { type: "user", text: "Can you give me tips for public speaking?" },
+    {
+      type: "ai",
+      text:
+        "Certainly! One important aspect of public speaking is to know your audience. " +
+        "Tailor your message to their interests and level of understanding.",
+    },
+  ]);
+
+  const [inputValue, setInputValue] = useState("");
+
+  const handleSend = () => {
+    if (!inputValue.trim()) return;
+
+    // Add user message
+    setMessages([...messages, { type: "user", text: inputValue.trim() }]);
+    setInputValue(""); // Clear input
+
+    // Optionally: add auto-reply here later
+  };
+
+  return (
+    <div className="mt-12 h-[80vh] bg-cover bg-center text-white rounded-2xl w-full max-w-[80vw] shadow-xl p-6 space-y-4"  style={{ backgroundImage: "url('/MENTOR.png')" }}>
+     <div className="text-xl font-bold  text-white border-b border-white pb-4 tracking-wide">
+  AI Mentor
+</div>
+
+
+      <div className="flex flex-col md:flex-row gap-6">
+        
+
+        {/* Chat Messages */}
+        <div className="flex-1 flex flex-col gap-2">
+          {messages.map((msg, i) => (
+            <div
+              key={i}
+              className={`max-w-[80%] px-4 py-3 rounded-xl text-sm ${
+                msg.type === "user"
+                  ? "bg-[#1a1d24] self-end ml-auto"
+                  : "bg-[#232732] text-white self-start "
+              }`}
+            >
+              {msg.text}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Input */}
+      <div className="relative mt-23">
+        <input
+          type="text"
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          placeholder="Type your message..."
+          className="w-[99%] bg-[#1a1d24] text-white placeholder-gray-400 rounded-full px-6 py-3 pr-12 outline-none border border-transparent focus:border-gray-600"
+
+          onKeyDown={(e) => e.key === "Enter" && handleSend()}
+        />
+        <button
+          onClick={handleSend}
+          className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+        >
+          <Send size={26} />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default Chat;
