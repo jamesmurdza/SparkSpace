@@ -1,8 +1,8 @@
-import AiMentor from './components/aimentor';
+import MindMapGenerator from './components/aimindmap';
 import './globals.css';
 
 export default function ChatPage() {
   return (
-     <AiMentor/>
+     <MindMapGenerator/>
   );
 }
