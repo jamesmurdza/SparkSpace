@@ -13,19 +13,19 @@ export default function Component() {
           <nav className="flex gap-4 lg:gap-6">
             <a
               href="#"
-              className="text-gray-700 font-medium hover:text-gray-900 hover:underline transition-all duration-300"
+              className="text-gray-700 font-semibold sm:text-[18px] hover:text-gray-900 hover:underline transition-all duration-300"
             >
               Home
             </a>
             <a
               href="#features"
-              className="text-gray-700 font-medium hover:text-gray-900 hover:underline transition-all duration-300"
+              className="text-gray-700 font-semibold sm:text-[18px] hover:text-gray-900 hover:underline transition-all duration-300"
             >
               Features
             </a>
             <a
               href="#"
-              className="text-gray-700 font-medium hover:text-gray-900 hover:underline transition-all duration-300"
+              className="text-gray-700 font-semibold sm:text-[18px] hover:text-gray-900 hover:underline transition-all duration-300"
             >
               How it works
             </a>
@@ -74,10 +74,10 @@ export default function Component() {
           <h2 className="text-3xl lg:text-5xl font-semibold text-center text-gray-800 mb-12 lg:mb-16">
             Choose your Study Style
           </h2>
-          <div className="mx-6 lg:mx-24 p-6 lg:p-8 bg-white/60 backdrop-blur-sm rounded-3xl shadow-xl shadow-black/5">
+          <div className="mx-6 lg:mx-24 p-6 lg:p-8 bg-white/60 rounded-3xl shadow-xl shadow-black/5">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
               {/* Mind Map Card */}
-              <div className="relative bg-gradient-to-br from-purple-300 to-purple-400 rounded-3xl h-80 lg:h-96 overflow-hidden shadow-lg shadow-purple-200/50 hover:shadow-xl hover:shadow-purple-200/60 transition-all duration-500 hover:scale-105">
+              <div className="relative bg-gradient-to-br from-purple-300 to-purple-400 rounded-3xl h-80 lg:h-96 overflow-hidden shadow-[0_10px_30px_rgba(147,51,234,0.3),0_0_50px_rgba(147,51,234,0.2)] hover:shadow-[0_20px_50px_rgba(147,51,234,0.4),0_0_80px_rgba(147,51,234,0.3)] transition-all duration-500 hover:scale-105">
                 <p className="text-white text-xl lg:text-2xl font-semibold text-center pt-6 relative z-10">Mind map</p>
                 <div className="absolute bottom-0 right-0 w-4/5 h-4/5">
                   <Image
@@ -91,7 +91,7 @@ export default function Component() {
               </div>
 
               {/* Study Chat Card */}
-              <div className="relative bg-gradient-to-br from-green-300 to-green-400 rounded-3xl h-80 lg:h-96 overflow-hidden shadow-lg shadow-green-200/50 hover:shadow-xl hover:shadow-green-200/60 transition-all duration-500 hover:scale-105">
+              <div className="relative bg-gradient-to-br from-green-300 to-green-400 rounded-3xl h-80 lg:h-96 overflow-hidden shadow-[0_10px_30px_rgba(34,197,94,0.3),0_0_50px_rgba(34,197,94,0.2)] hover:shadow-[0_20px_50px_rgba(34,197,94,0.4),0_0_80px_rgba(34,197,94,0.3)] transition-all duration-500 hover:scale-105">
                 <p className="text-white text-xl lg:text-2xl font-semibold text-center pt-6 relative z-10">
                   Study Chat
                 </p>
@@ -107,7 +107,7 @@ export default function Component() {
               </div>
 
               {/* AI Mentor Card */}
-              <div className="relative bg-gradient-to-br from-blue-300 to-blue-400 rounded-3xl h-80 lg:h-96 overflow-hidden shadow-lg shadow-blue-200/50 hover:shadow-xl hover:shadow-blue-200/60 transition-all duration-500 hover:scale-105">
+              <div className="relative bg-gradient-to-br from-blue-300 to-blue-400 rounded-3xl h-80 lg:h-96 overflow-hidden shadow-[0_10px_30px_rgba(59,130,246,0.3),0_0_50px_rgba(59,130,246,0.2)] hover:shadow-[0_20px_50px_rgba(59,130,246,0.4),0_0_80px_rgba(59,130,246,0.3)] transition-all duration-500 hover:scale-105">
                 <p className="text-white text-xl lg:text-2xl font-semibold text-center pt-6 relative z-10">AI Mentor</p>
                 <div className="absolute bottom-0 right-0 w-4/5 h-4/5">
                   <Image
@@ -130,7 +130,7 @@ export default function Component() {
           </h2>
 
           {/* Feature 1 - Mind Maps */}
-          <div className="bg-gradient-to-r from-purple-100 to-pink-100 p-6 lg:p-12 shadow-lg shadow-black/5">
+          <div className="bg-gradient-to-r from-purple-100 to-pink-100 p-6 lg:p-12">
             <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
               <div className="flex-1 text-center">
                 <h3 className="text-2xl lg:text-3xl font-semibold text-gray-800 mb-4">Visualize your ideas</h3>
@@ -194,7 +194,7 @@ export default function Component() {
           </div>
 
           {/* Feature 2 - Chat */}
-          <div className="bg-gradient-to-r from-green-100 to-emerald-100 p-6 lg:p-12 shadow-lg shadow-black/5">
+          <div className="bg-gradient-to-r from-green-100 to-emerald-100 p-6 lg:p-12">
             <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
               <div className="flex-1 text-center">
                 <h3 className="text-2xl lg:text-3xl font-semibold text-gray-800 mb-4">
@@ -220,7 +220,7 @@ export default function Component() {
           </div>
 
           {/* Feature 3 - AI Mentor */}
-          <div className="bg-gradient-to-r from-blue-100 to-indigo-100 p-6 lg:p-12 shadow-lg shadow-black/5">
+          <div className="bg-gradient-to-r from-blue-100 to-indigo-100 p-6 lg:p-12">
             <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
               <div className="flex-1 text-center">
                 <h3 className="text-2xl lg:text-3xl font-semibold text-gray-800 mb-4">Guidance, Not Just Answers</h3>
