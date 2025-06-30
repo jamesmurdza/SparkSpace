@@ -51,7 +51,7 @@ export default function SparkSpaceChat() {
       </div>
 
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md border-b border-gray-200/50 relative z-10 shadow-sm">
+      <header className="bg-gradient-to-br from-[#90e0ef] to-[##0077b6] backdrop-blur-md border-b border-gray-200/50 relative z-10 shadow-sm">
         <div className="flex items-center justify-between h-16 ml-0 md:ml-20 mr-4 md:mr-8 px-4">
           {/* Mobile menu button */}
           <button
@@ -82,7 +82,7 @@ export default function SparkSpaceChat() {
       <main className="flex flex-1 overflow-hidden relative">
         {/* Sidebar */}
         <nav
-          className={`fixed top-0 bottom-0 left-0 w-20 bg-blue-100/90 backdrop-blur-md z-30 transition-transform duration-300 border-r border-blue-200/50 shadow-lg ${
+          className={`fixed top-0 bottom-0 left-0 w-20 bg-gradient-to-br from-[#90e0ef] to-[##0077b6] backdrop-blur-md z-30 transition-transform duration-300 border-r border-blue-200/50 shadow-lg ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
           }`}
         >
