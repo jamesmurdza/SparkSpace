@@ -44,18 +44,14 @@ export default function SparkSpaceChat() {
   return (
     <div className="h-screen flex flex-col font-sans overflow-hidden relative">
       {/* Beautiful Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(120,119,198,0.1),transparent_50%)]"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(147,197,253,0.1),transparent_50%)]"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_10%,rgba(196,181,253,0.1),transparent_50%)]"></div>
-      </div>
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50"></div>
 
       {/* Header */}
-      <header className="bg-gradient-to-br from-[#90e0ef] to-[##0077b6] backdrop-blur-md border-b border-gray-200/50 relative z-10 shadow-sm">
+      <header className="bg-gradient-to-br from-[#90e0ef] to-[##0077b6] relative z-10">
         <div className="flex items-center justify-between h-16 ml-0 md:ml-20 mr-4 md:mr-8 px-4">
           {/* Mobile menu button */}
           <button
-            className="md:hidden p-2 hover:bg-gray-100/50 rounded-lg transition-colors"
+            className="md:hidden p-2 hover:bg-gray-100/50 transition-colors"
             onClick={() => setSidebarOpen((prev) => !prev)}
           >
             <img src="/menu.svg" alt="menu" className="w-6 h-6" />
@@ -86,28 +82,26 @@ export default function SparkSpaceChat() {
             sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
           }`}
         >
-          <div className="flex flex-col h-full">
+          <div>
             {/* Menu icon at top of sidebar */}
             <div className="pt-6 pl-5.5">
               <img src="/menu.svg" alt="menu" className="w-9 h-9" />
             </div>
-            <div className="flex-1 flex flex-col items-center pt-3">
-              <div className="space-y-1">
-                <div className="flex flex-col items-center py-12 px-4 hover:bg-blue-200/60 cursor-pointer transition-colors h-20 justify-center rounded-lg mx-2">
+            <div className="pt-3">
+                <div className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 md:h-24 justify-center rounded-lg">
                   <img src="/homeopt.svg" alt="home" className="w-10 h-10 mb-1" />
                   <span className="text-xs text-gray-700">Home</span>
                 </div>
-                <div className="flex flex-col items-center py-12 px-4 hover:bg-blue-200/60 cursor-pointer transition-colors h-20 justify-center rounded-lg mx-2">
+                <div className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 ms:h-24 justify-center rounded-lg">
                   <img src="/aiopt1.svg" alt="AI" className="w-10 h-10 mb-1" />
                   <span className="text-xs text-gray-700">AI Mentor</span>
                 </div>
-                <div className="flex flex-col items-center py-12 px-4 hover:bg-blue-200/60 cursor-pointer transition-colors h-20 justify-center rounded-lg mx-2">
+                <div className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 md:h-24 justify-center rounded-lg">
                   <img src="/fileopt1.svg" alt="Files" className="w-10 h-10 mb-1" />
                   <span className="text-xs text-gray-700">Files</span>
                 </div>
               </div>
             </div>
-          </div>
         </nav>
 
         {/* Mobile overlay - only show when sidebar is open */}
@@ -117,7 +111,7 @@ export default function SparkSpaceChat() {
 
         {/* Side Content - Chat List */}
         <div
-          className={`ml-0 md:ml-20 w-full md:w-96 bg-yellow-50/90 backdrop-blur-md border-r border-yellow-200/50 flex flex-col h-full relative z-10 transition-all duration-300 shadow-lg ${
+          className={`ml-0 md:ml-20 w-full md:w-96 bg-yellow-50/90 border-yellow-200/50 flex flex-col h-full relative z-10 transition-all duration-300 ${
             showChat ? "hidden md:flex" : "flex"
           }`}
         >
@@ -129,7 +123,7 @@ export default function SparkSpaceChat() {
                 <img src="/language.svg" alt="languages" className="w-5 h-5 md:w-6 md:h-6" />
                 <span className="text-sm md:text-lg font-medium text-gray-700">Auto Translate</span>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer mr-2">
+              <label className="inline-flex items-center cursor-pointer mr-2">
                 <input
                   type="checkbox"
                   checked={autoTranslate}
@@ -165,41 +159,39 @@ export default function SparkSpaceChat() {
                   <img src="/plus.svg" alt="plus" className="w-5 h-5 md:w-7 md:h-7" />
                 </div>
               </div>
-              <div className="space-y-0">
-                <div
-                  className="flex items-center justify-between p-2 md:p-3 hover:bg-yellow-100/60 cursor-pointer transition-colors rounded-lg mx-2"
-                  onClick={() => setShowChat(true)}
-                >
-                  <div className="flex items-center gap-2">
-                    <img src="/p1.svg" alt="profile" className="w-12 h-12 md:w-16 md:h-16 pr-1 md:pr-2" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-lg md:text-xl font-medium text-gray-800 truncate">Programming</p>
-                      <p className="text-sm md:text-base text-gray-600 truncate">3/5 persons. Rabia</p>
-                    </div>
-                  </div>
-                  <div className="relative flex-shrink-0">
-                    <img src="/msg.svg" alt="message-icon" className="w-8 h-8 md:w-10 md:h-10" />
-                    <div className="absolute top-0 left-4 md:left-5 w-4 h-4 md:w-5 md:h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm">
-                      1
-                    </div>
+              <div
+                className="flex items-center justify-between p-2 md:p-3 hover:bg-yellow-100/60 cursor-pointer transition-colors mx-2"
+                onClick={() => setShowChat(true)}
+              >
+                <div className="flex items-center gap-2">
+                  <img src="/p1.svg" alt="profile" className="w-12 h-12 md:w-16 md:h-16 pr-1 md:pr-2" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-lg md:text-xl font-medium text-gray-800 truncate">Programming</p>
+                    <p className="text-sm md:text-base text-gray-600 truncate">3/5 persons. Rabia</p>
                   </div>
                 </div>
-                <div
-                  className="flex items-center justify-between p-2 md:p-3 hover:bg-yellow-100/60 cursor-pointer transition-colors rounded-lg mx-2"
-                  onClick={() => setShowChat(true)}
-                >
-                  <div className="flex items-center gap-2">
-                    <img src="/p1.svg" alt="profile" className="w-12 h-12 md:w-16 md:h-16 pr-1 md:pr-2" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-lg md:text-xl font-medium text-gray-800 truncate">Leetcode</p>
-                      <p className="text-sm md:text-base text-gray-600 truncate">10/10 persons. Hamza</p>
-                    </div>
+                <div className="relative flex-shrink-0">
+                  <img src="/msg.svg" alt="message-icon" className="w-8 h-8" />
+                  <div className="absolute top-0 left-4 md:left-5 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm">
+                    1
                   </div>
-                  <div className="relative flex-shrink-0">
-                    <img src="/msg.svg" alt="message-icon" className="w-8 h-8 md:w-10 md:h-10" />
-                    <div className="absolute top-0 left-4 md:left-5 w-4 h-4 md:w-5 md:h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm">
-                      1
-                    </div>
+                </div>
+              </div>
+              <div
+                className="flex items-center justify-between p-2 md:p-3 hover:bg-yellow-100/60 cursor-pointer transition-colors rounded-lg mx-2"
+                onClick={() => setShowChat(true)}
+              >
+                <div className="flex items-center gap-2">
+                  <img src="/p1.svg" alt="profile" className="w-12 h-12 md:w-16 md:h-16 pr-1 md:pr-2" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-lg md:text-xl font-medium text-gray-800 truncate">Leetcode</p>
+                    <p className="text-sm md:text-base text-gray-600 truncate">10/10 persons. Hamza</p>
+                  </div>
+                </div>
+                <div className="relative flex-shrink-0">
+                  <img src="/msg.svg" alt="message-icon" className="w-8 h-8" />
+                  <div className="absolute top-0 left-4 md:left-5 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm">
+                    1
                   </div>
                 </div>
               </div>
@@ -213,7 +205,7 @@ export default function SparkSpaceChat() {
                   <img src="/plus.svg" alt="plus" className="w-5 h-5 md:w-7 md:h-7" />
                 </div>
               </div>
-              <div className="space-y-0">
+              <div>
                 {["Iqra", "Hira", "Hina"].map((name, index) => (
                   <div
                     key={name}
@@ -230,8 +222,8 @@ export default function SparkSpaceChat() {
                       </div>
                     </div>
                     <div className="relative flex-shrink-0">
-                      <img src="/msg.svg" alt="message-icon" className="w-8 h-8 md:w-10 md:h-10" />
-                      <div className="absolute top-0 left-4 md:left-5 w-4 h-4 md:w-5 md:h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm">
+                      <img src="/msg.svg" alt="message-icon" className="w-8 h-8" />
+                      <div className="absolute top-0 left-4 md:left-5 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm">
                         1
                       </div>
                     </div>
@@ -265,32 +257,30 @@ export default function SparkSpaceChat() {
           </div>
 
           {/* Chat Messages */}
-          <div className="flex-1 flex flex-col justify-end overflow-hidden">
-            <div className="flex-1 p-3 md:p-5 overflow-y-auto">
-              <div className="flex flex-col justify-end min-h-full">
-                <div className="space-y-4 md:space-y-5">
-                  {messages.map((msg) => (
-                    <AutoTranslateMessage
-                      key={msg.id}
-                      message={msg.message}
-                      originalMessage={msg.originalMessage}
-                      isTranslated={msg.isTranslated}
-                      autoTranslateEnabled={autoTranslate}
-                      sender={msg.sender}
-                      time={msg.time}
-                      language={msg.language}
-                      isOwn={msg.isOwn}
-                      profileImage={msg.profileImage}
-                    />
-                  ))}
-                  <div ref={messagesEndRef} />
-                </div>
+          <div className="flex-1 flex flex-col justify-end overflow-x-hidden overflow-y-auto p-3 md:p-5">
+            <div className="flex flex-col justify-end min-h-full">
+              <div className="space-y-4 md:space-y-5">
+                {messages.map((msg) => (
+                  <AutoTranslateMessage
+                    key={msg.id}
+                    message={msg.message}
+                    originalMessage={msg.originalMessage}
+                    isTranslated={msg.isTranslated}
+                    autoTranslateEnabled={autoTranslate}
+                    sender={msg.sender}
+                    time={msg.time}
+                    language={msg.language}
+                    isOwn={msg.isOwn}
+                    profileImage={msg.profileImage}
+                  />
+                ))}
+                <div ref={messagesEndRef} />
               </div>
             </div>
           </div>
 
           {/* Message Input */}
-          <div className="p-3 md:p-5 bg-white/90 backdrop-blur-md border-t border-gray-200/50 relative">
+          <div className="p-3 md:p-5 bg-white/90 backdrop-blur-md border-t border-gray-200/50">
             {/* Hidden file input */}
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="*/*" />
 
