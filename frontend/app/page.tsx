@@ -1,6 +1,6 @@
 import './globals.css';
-import Chatting from "./components/chatting";
+import Home from "./components/home";
 
 export default function ChattingPage() {
-  return <Chatting />;
+  return <Home />;
 }

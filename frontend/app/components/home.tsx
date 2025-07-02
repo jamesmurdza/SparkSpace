@@ -1,9 +1,21 @@
 "use client"; 
 import Image from "next/image";
+import { useState } from "react"
 import { useNavigation } from "./navigation";
+import { LoginModal } from "./login-modal"
 
 export default function Component() {
     const { navigateToLogin, navigateToSignup } = useNavigation();
+    const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
+
+    const openLoginModal = () => setIsLoginModalOpen(true)
+    const closeLoginModal = () => setIsLoginModalOpen(false)
+  
+    const handleLoginSuccess = () => {
+      // Handle successful login here
+    console.log("Login successful!")
+    // You can navigate to dashboard or update user state
+    }
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#90e0ef] via-[#0077b6] to-[#03045e]">
       {/* Header */}
@@ -33,9 +45,10 @@ export default function Component() {
         </div>
         <div className="flex gap-3 lg:gap-4">
           <button
+            onClick={openLoginModal}
             className="bg-sky-100 text-gray-800 border-gray-300 hover:bg-gray-800 hover:text-sky-100 transition-all duration-300 rounded-full px-6 py-3 font-semibold cursor-pointer"
           >
-            Login
+            Log In
           </button>
           <button className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-6 py-3 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
             Sign Up
@@ -251,6 +264,9 @@ export default function Component() {
           </div>
         </section>
       </main>
+
+      {/* Login Modal */}
+      <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} onLoginClick={handleLoginSuccess} />
     </div>
   )
 }
