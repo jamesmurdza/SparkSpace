@@ -6,6 +6,7 @@ interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
   onLoginClick: () => void
+  switchToSignup: () => void
 }
 
 export function LoginModal({ isOpen, onClose, onLoginClick }: LoginModalProps) {

@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { Paperclip } from 'lucide-react';
-import { url } from 'inspector';
+
 
 const MindMapGenerator = () => {
   const [file, setFile] = useState<File | null>(null);
