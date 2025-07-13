@@ -1,11 +1,13 @@
+"use client"
+
 import { useRouter } from "next/navigation";
 
 export const useNavigation = () => {
   const router = useRouter();
 
   return {
-    navigateToLogin: () => router.push("/login"),
     navigateToSignup: () => router.push("/signup"),
+    navigateToHome: () => router.push("/"),
     navigateToMindmaps: () => router.push("/mindmaps"),
     navigateToChat: () => router.push("/chat"),
     navigateToAIMentor: () => router.push("/ai-mentor"),
@@ -16,3 +18,4 @@ export const useNavigation = () => {
     },
   };
 };
+

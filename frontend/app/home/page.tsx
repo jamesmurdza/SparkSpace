@@ -1,15 +1,21 @@
 "use client"; 
 import Image from "next/image";
 import { useState } from "react"
-import { useNavigation } from "./navigation";
-import { LoginModal } from "./login-modal"
+import { useNavigation } from "@/app/components/navigation";
+import { LoginModal } from "../components/login-modal"
+import { useRouter } from "next/navigation";
 
 export default function Component() {
-    const { navigateToLogin, navigateToSignup } = useNavigation();
+    const router = useRouter();
+    const {navigateToSignup, navigateToMindmaps, navigateToChat,navigateToAIMentor  } = useNavigation();
     const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
 
     const openLoginModal = () => setIsLoginModalOpen(true)
     const closeLoginModal = () => setIsLoginModalOpen(false)
+    const handleSwitchToSignup = () => {
+      closeLoginModal()
+      navigateToSignup();
+    };
   
     const handleLoginSuccess = () => {
       // Handle successful login here
@@ -50,7 +56,7 @@ export default function Component() {
           >
             Log In
           </button>
-          <button className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-6 py-3 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
+          <button onClick={navigateToSignup} className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-6 py-3 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
             Sign Up
           </button>
         </div>
@@ -150,7 +156,7 @@ export default function Component() {
                 <p className="text-lg lg:text-xl text-gray-600 mb-6 leading-relaxed">
                   Turn notes, PDFs, and videos into interactive mind maps that connect everything you're learning.
                 </p>
-                <button className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-10 py-4 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
+                <button onClick={navigateToMindmaps} className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-10 py-4 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
                   Create Mind Maps
                 </button>
               </div>
@@ -216,7 +222,7 @@ export default function Component() {
                 <p className="text-lg lg:text-xl text-gray-600 mb-6 leading-relaxed">
                   Talk to Students around the world - messages are translated automatically into your language.
                 </p>
-                <button className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-10 py-4 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
+                <button onClick={navigateToChat} className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-10 py-4 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
                   Start Chatting
                 </button>
               </div>
@@ -240,7 +246,7 @@ export default function Component() {
                 <p className="text-lg lg:text-xl text-gray-600 mb-6 leading-relaxed">
                   An AI mentor that helps you think - choose from guide-only, full answers, or learning mode.
                 </p>
-                <button className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-10 py-4 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
+                <button onClick={navigateToAIMentor} className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-10 py-4 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer">
                   Ask AI Mentor
                 </button>
               </div>
@@ -266,7 +272,7 @@ export default function Component() {
       </main>
 
       {/* Login Modal */}
-      <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} onLoginClick={handleLoginSuccess} />
+      <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} onLoginClick={handleLoginSuccess} switchToSignup={handleSwitchToSignup}/>
     </div>
   )
 }

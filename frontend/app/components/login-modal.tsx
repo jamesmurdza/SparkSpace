@@ -9,7 +9,7 @@ interface LoginModalProps {
   switchToSignup: () => void
 }
 
-export function LoginModal({ isOpen, onClose, onLoginClick }: LoginModalProps) {
+export function LoginModal({ isOpen, onClose, onLoginClick, switchToSignup }: LoginModalProps) {
   if (!isOpen) return null
 
   const handleLogin = (e: React.FormEvent) => {
@@ -78,7 +78,7 @@ export function LoginModal({ isOpen, onClose, onLoginClick }: LoginModalProps) {
                 type="button"
                 onClick={() => {
                   onClose()
-                  // Add signup logic here
+                  switchToSignup(); 
                 }}
                 className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors duration-200"
               >

@@ -3,11 +3,13 @@
 import type React from "react"
 
 import { useState, useRef } from "react"
-import AutoTranslateMessage from "./auto-translate"
-import { useChatMessages } from "./use-chat-msgs"
-import EmojiPicker from "./emoji-picker"
+import AutoTranslateMessage from "../components/auto-translate"
+import { useChatMessages } from "../components/use-chat-msgs"
+import EmojiPicker from "../components/emoji-picker"
+import { useNavigation } from "@/app/components/navigation";
 
 export default function SparkSpaceChat() {
+  const { navigateToHome, navigateToAIMentor, navigateToMindmaps } = useNavigation();
   const [autoTranslate, setAutoTranslate] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showChat, setShowChat] = useState(false)
@@ -88,15 +90,15 @@ export default function SparkSpaceChat() {
               <img src="/menu.svg" alt="menu" className="w-9 h-9" />
             </div>
             <div className="pt-3">
-                <div className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 md:h-24 justify-center rounded-lg">
+                <div onClick={navigateToHome} className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 md:h-24 justify-center rounded-lg">
                   <img src="/homeopt.svg" alt="home" className="w-10 h-10 mb-1" />
                   <span className="text-xs text-gray-700">Home</span>
                 </div>
-                <div className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 ms:h-24 justify-center rounded-lg">
+                <div onClick={navigateToAIMentor} className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 ms:h-24 justify-center rounded-lg">
                   <img src="/aiopt1.svg" alt="AI" className="w-10 h-10 mb-1" />
                   <span className="text-xs text-gray-700">AI Mentor</span>
                 </div>
-                <div className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 md:h-24 justify-center rounded-lg">
+                <div onClick={navigateToMindmaps} className="flex flex-col items-center py-12 md:py-14 px-6 md:px-4 hover:bg-blue-200/90 cursor-pointer transition-colors h-20 md:h-24 justify-center rounded-lg">
                   <img src="/fileopt1.svg" alt="Files" className="w-10 h-10 mb-1" />
                   <span className="text-xs text-gray-700">Files</span>
                 </div>
