@@ -1,102 +1,121 @@
-"use client"
+"use client";
 
-import type React from "react"
+import { useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
 
 interface LoginModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onLoginClick: () => void
-  switchToSignup: () => void
+  isOpen: boolean;
+  onClose: () => void;
+  onLoginClick: () => void;
+  switchToSignup: () => void;
 }
 
-export function LoginModal({ isOpen, onClose, onLoginClick, switchToSignup }: LoginModalProps) {
-  if (!isOpen) return null
+export function LoginModal({
+  isOpen,
+  onClose,
+  onLoginClick,
+  switchToSignup,
+}: LoginModalProps) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault()
-    console.log("Login submitted")
-    onLoginClick()
-    onClose()
-  }
+  if (!isOpen) return null;
 
-  const handleGoogleLogin = () => {
-    console.log("Google login clicked")
-    onLoginClick()
-    onClose()
-  }
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      console.log("Login successful", data);
+      onLoginClick();
+      onClose();
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+
+    if (error) setError(error.message);
+  };
 
   return (
-    <>
-      {/* Transparent backdrop - shows background content */}
-      <div className="fixed inset-0 bg-black/25 flex items-center justify-center p-4 z-30" onClick={onClose}>
-        {/* White login modal with specific dimensions */}
-        <div
-          className="bg-white w-full max-w-[550px] h-auto max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-8 md:p-10 text-black relative"
-          onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside modal
-        >
-          {/* Close button - top right corner */}
-          <img
-            src="/cross.svg"
-            className="absolute top-4 right-4 w-6 h-6 cursor-pointer hover:opacity-70 transition-opacity duration-200"
-            alt="Close"
-            onClick={onClose}
+    <div
+      className="fixed inset-0 bg-black/25 flex items-center justify-center p-4 z-30"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white w-full max-w-[550px] h-auto max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-8 md:p-10 text-black relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <form onSubmit={handleLogin} className="space-y-4">
+          <p className="text-3xl font-semibold">Log In</p>
+
+          <input
+            type="email"
+            placeholder="Email Address"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full p-3 border border-gray-300 rounded-xl"
           />
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <p className="text-3xl font-semibold">Log In</p>
+          <input
+            type="password"
+            placeholder="Password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full p-3 border border-gray-300 rounded-xl"
+          />
 
-            <input
-              id="email"
-              type="email"
-              placeholder="Email Address"
-              required
-              className="w-full p-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring focus:ring-blue-700 focus:border-blue-400 focus:border-2"
-            />
+          {error && <p className="text-red-600 text-sm">{error}</p>}
 
-            <input
-              id="password"
-              type="password"
-              placeholder="Password"
-              required
-              className="w-full p-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring focus:ring-blue-700 focus:border-blue-400 focus:border-2"
-            />
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-blue-500 hover:bg-blue-600 text-white rounded-full px-6 py-3 font-medium"
+          >
+            {loading ? "Logging in..." : "Log in"}
+          </button>
 
-            <p className="text-sm text-blue-600 hover:text-blue-700 hover:underline transition-colors duration-200 cursor-pointer">
-              Forgot Password?
-            </p>
-
-            <button
-              type="submit"
-              className="w-full bg-blue-500 hover:bg-blue-600 text-white rounded-full px-6 py-3 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer shadow-md hover:shadow-lg"
-            >
-              Log in
-            </button>
-
-            <div className="text-center text-sm text-gray-600">
-              {"Don't have an account yet? "}
-              <button
-                type="button"
-                onClick={() => {
-                  onClose()
-                  switchToSignup(); 
-                }}
-                className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors duration-200"
-              >
-                Sign up
-              </button>
-            </div>
-
+          <div className="text-center text-sm text-gray-600">
+            Don't have an account yet?{" "}
             <button
               type="button"
-              onClick={handleGoogleLogin}
-              className="w-full bg-gray-900 text-white border border-gray-900 hover:bg-gray-800 hover:border-gray-800 transition-all duration-300 rounded-full px-6 py-3 font-semibold cursor-pointer relative shadow-md hover:shadow-lg"
+              onClick={() => {
+                onClose();
+                switchToSignup();
+              }}
+              className="text-blue-600 hover:underline font-medium"
             >
-              <img src="/google_icon.svg" className="w-6 absolute left-6" alt="Google" />
-              Sign in with google
+              Sign up
             </button>
-          </form>
-        </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            className="w-full bg-gray-900 text-white border border-gray-900 rounded-full px-6 py-3 font-semibold"
+          >
+            Sign in with Google
+          </button>
+        </form>
       </div>
-    </>
-  )
+    </div>
+  );
 }
