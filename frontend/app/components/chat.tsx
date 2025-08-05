@@ -16,15 +16,39 @@ const Chat = () => {
   ]);
 
   const [inputValue, setInputValue] = useState("");
+  const [isLoading, setLoading] = useState(false);
 
-  const handleSend = () => {
-    if (!inputValue.trim()) return;
+  const handleSend = async () => {
+    const trimmed = inputValue.trim();
+    if (!trimmed || isLoading) return;
 
     // Add user message
-    setMessages([...messages, { type: "user", text: inputValue.trim() }]);
+    const newMessages = [{ type: "user", text: inputValue.trim() }, {type: "ai", text: "Loading......"}]
+    setMessages(newMessages);
     setInputValue(""); // Clear input
+    setLoading(true);
 
     // Optionally: add auto-reply here later
+    try {
+      const res = await fetch("http://localhost:8000/api/mentor/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({message: trimmed})
+      });
+
+      const data = await res.json();
+
+      setMessages([...newMessages.slice(0, -1), { type: "ai", text: data.response || "Sorry! I couldn't answer that" }]);
+    } catch(error) {
+      setMessages([
+        ...newMessages.slice(0, -1),
+        { type: "ai", text: "Error connecting to AI Mentor. Please try again." },
+      ]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

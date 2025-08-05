@@ -1,8 +1,13 @@
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    MONGO_URI: str
-    REDIS_URL: str
+    OPENAI_API_KEY: str = ""
+    SUPABASE_URL: str = ""
+    SUPABASE_ANON_KEY: str = ""
+    SUPABASE_SERVICE_ROLE_KEY: str = ""
+    
+    # MONGO_URI: str
+    # REDIS_URL: str
 
     class Config:
         env_file = ".env"
