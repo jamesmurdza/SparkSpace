@@ -330,7 +330,13 @@ export default function Component() {
                   full answers, or learning mode.
                 </p>
                 <button
-                  onClick={navigateToAIMentor}
+                  onClick={() => {
+                    if (!user) {
+                      openLoginModal();
+                      return;
+                    }
+                    navigateToAIMentor();
+                  }}
                   className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-10 py-4 font-medium transition-all duration-300 hover:opacity-90 cursor-pointer"
                 >
                   Ask AI Mentor

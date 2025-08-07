@@ -1,8 +1,20 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Send } from "lucide-react";
+import { supabase } from "@/lib/supabaseClient";
+import { v4 as uuidv4 } from "uuid";
 
 const Chat = () => {
+  useEffect(() => {
+    const existing = localStorage.getItem("chat_session_id");
+    if (existing) {
+      setSessionId(existing);
+    } else {
+      const newId = uuidv4();
+      localStorage.setItem("chat_session_id", newId);
+      setSessionId(newId);
+    }
+  }, []);
   const [messages, setMessages] = useState([
     { type: "user", text: "How can I improve my time management skills?" },
     { type: "user", text: "What are some strategies for effective team leadership?" },
@@ -17,13 +29,17 @@ const Chat = () => {
 
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setLoading] = useState(false);
+  const [sessionId, setSessionId] = useState("generated-uuid");
 
   const handleSend = async () => {
+
+    const { data: { session } } = await supabase.auth.getSession();
+
     const trimmed = inputValue.trim();
     if (!trimmed || isLoading) return;
 
     // Add user message
-    const newMessages = [{ type: "user", text: inputValue.trim() }, {type: "ai", text: "Loading......"}]
+    const newMessages = [...messages, { type: "user", text: inputValue.trim() }, {type: "ai", text: "Loading......"}]
     setMessages(newMessages);
     setInputValue(""); // Clear input
     setLoading(true);
@@ -33,9 +49,13 @@ const Chat = () => {
       const res = await fetch("http://localhost:8000/api/mentor/chat", {
         method: "POST",
         headers: {
+          "Authorization": `Bearer ${session?.access_token}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({message: trimmed})
+        body: JSON.stringify({
+          message: trimmed,
+          session_id: sessionId
+        })
       });
 
       const data = await res.json();
