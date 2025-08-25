@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { v4 as uuidv4 } from "uuid";
@@ -30,6 +30,8 @@ const Chat = () => {
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setLoading] = useState(false);
   const [sessionId, setSessionId] = useState("generated-uuid");
+
+  const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const handleSend = async () => {
 
@@ -71,6 +73,10 @@ const Chat = () => {
     }
   };
 
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+  }, [messages])
+
   return (
     <div className="mt-12 h-[80vh] bg-cover bg-center text-white rounded-2xl w-full max-w-[80vw] shadow-xl p-6 space-y-4"  style={{ backgroundImage: "url('/MENTOR.png')" }}>
      <div className="text-xl font-bold  text-white border-b border-white pb-4 tracking-wide">
@@ -82,7 +88,7 @@ const Chat = () => {
         
 
         {/* Chat Messages */}
-        <div className="flex-1 flex flex-col gap-2">
+        <div className="flex-1 flex flex-col gap-2 overflow-y-auto max-h-[50vh] pr-2">
           {messages.map((msg, i) => (
             <div
               key={i}
@@ -95,6 +101,7 @@ const Chat = () => {
               {msg.text}
             </div>
           ))}
+          <div ref={messagesEndRef} />
         </div>
       </div>
 
