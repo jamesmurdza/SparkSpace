@@ -1,0 +1,30 @@
+digraph MindMap {
+graph [bgcolor="transparent"];
+node [style=filled, shape=box, fontname="Helvetica", penwidth=2];
+edge [penwidth=1.5];
+"Artificial Intelligence" [fillcolor="#FFDDC1"];
+"Introduction" [fillcolor="#D4E6F1"];
+"Main Branches of AI" [fillcolor="#D4E6F1"];
+"Machine Learning" [fillcolor="#E6FFE6"];
+"Natural Language Processing" [fillcolor="#E6FFE6"];
+"Computer Vision" [fillcolor="#E6FFE6"];
+"Supervised Learning" [fillcolor="#F0FFFF"];
+"Unsupervised Learning" [fillcolor="#F0FFFF"];
+"Reinforcement Learning" [fillcolor="#F0FFFF"];
+"Text Analysis" [fillcolor="#F0FFFF"];
+"Speech Recognition" [fillcolor="#F0FFFF"];
+"Image Classification" [fillcolor="#F0FFFF"];
+"Object Detection" [fillcolor="#F0FFFF"];
+"Artificial Intelligence" -> "Introduction";
+"Artificial Intelligence" -> "Main Branches of AI";
+"Main Branches of AI" -> "Machine Learning";
+"Main Branches of AI" -> "Natural Language Processing";
+"Main Branches of AI" -> "Computer Vision";
+"Machine Learning" -> "Supervised Learning";
+"Machine Learning" -> "Unsupervised Learning";
+"Machine Learning" -> "Reinforcement Learning";
+"Natural Language Processing" -> "Text Analysis";
+"Natural Language Processing" -> "Speech Recognition";
+"Computer Vision" -> "Image Classification";
+"Computer Vision" -> "Object Detection";
+}

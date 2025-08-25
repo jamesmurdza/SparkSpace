@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     SUPABASE_DB_URL: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
     GEMINI_API_KEY: str  # ✨ ADDED this line
+    GROQ_API_KEY: str = ""
 
     
     # These two lines are now active and will fix your error
