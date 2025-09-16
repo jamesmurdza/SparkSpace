@@ -108,25 +108,25 @@ const Chat = () => {
     }
   }
 
-  const loadDocuments = async (sessionId: string): Promise<void> => {
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession()
-      const res = await fetch(`http://localhost:8000/api/documents/list/${sessionId}`, {
-        headers: {
-          Authorization: `Bearer ${session?.access_token}`,
-          "Content-Type": "application/json",
-        },
-      })
-      if (res.ok) {
-        const data = await res.json()
-        setDocuments(data.documents || [])
-      }
-    } catch (error) {
-      console.error("Failed to load documents:", error)
-    }
-  }
+  // const loadDocuments = async (sessionId: string): Promise<void> => {
+  //   try {
+  //     const {
+  //       data: { session },
+  //     } = await supabase.auth.getSession()
+  //     const res = await fetch(`http://localhost:8000/api/documents/list/${sessionId}`, {
+  //       headers: {
+  //         Authorization: `Bearer ${session?.access_token}`,
+  //         "Content-Type": "application/json",
+  //       },
+  //     })
+  //     if (res.ok) {
+  //       const data = await res.json()
+  //       setDocuments(data.documents || [])
+  //     }
+  //   } catch (error) {
+  //     console.error("Failed to load documents:", error)
+  //   }
+  // }
 
   const uploadFile = async (file: File): Promise<void> => {
     const {
@@ -151,11 +151,11 @@ const Chat = () => {
           ...prev,
           {
             type: "system",
-            content: `✅ Document "${data.filename}" uploaded successfully (${data.chunks} chunks processed)`,
+            content: `✅ Document "${data.document.filename}" uploaded successfully (${data.document.chunk_count} chunks processed)`,
             timestamp: new Date().toISOString(),
           },
         ])
-        loadDocuments(sessionId)
+        setDocuments(data.document || null)
       } else {
         throw new Error(data.detail || "Upload failed")
       }
@@ -195,11 +195,11 @@ const Chat = () => {
           ...prev,
           {
             type: "system",
-            content: `✅ Web page "${data.filename}" processed successfully (${data.chunks} chunks)`,
+            content: `✅ Web page "${data.document.url}" processed successfully (${data.document.chunk_count} chunks)`,
             timestamp: new Date().toISOString(),
           },
         ])
-        loadDocuments(sessionId)
+        setDocuments(data.document || null)
       } else {
         throw new Error(data.detail || "URL processing failed")
       }
