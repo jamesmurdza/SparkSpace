@@ -113,6 +113,7 @@ class MessageRequest(BaseModel):
     message: str
     session_id: str
     has_documents: Optional[bool] = False  #indicate if session has documents
+    document_id: Optional[str] = None 
     
     @validator('message')
     def validate_message(cls, v):
@@ -195,45 +196,45 @@ rag_prompt = ChatPromptTemplate.from_messages([
 chat_chain = chat_prompt | llm | StrOutputParser()
 rag_chain = rag_prompt | llm | StrOutputParser()
 
-DOCUMENT_INTENT = [
-    "What does my document say about this topic?",
-    "Can you find this information in my uploaded files?", 
-    "Search my PDF for this information",
-    "Look in my documents for the answer",
-    "Based on my uploaded document, what is",
-    "According to my file, how does",
-    "Find this in my documents",
-    "What information is in my document about",
-    "Check my uploaded file for"
-]
+# DOCUMENT_INTENT = [
+#     "What does my document say about this topic?",
+#     "Can you find this information in my uploaded files?", 
+#     "Search my PDF for this information",
+#     "Look in my documents for the answer",
+#     "Based on my uploaded document, what is",
+#     "According to my file, how does",
+#     "Find this in my documents",
+#     "What information is in my document about",
+#     "Check my uploaded file for"
+# ]
 
-GENERAL_INTENT = [
-    "Tell me about this topic in general",
-    "What do you think about this?",
-    "Give me general information about",
-    "I want to have a conversation about", 
-    "Not based on my documents, but generally",
-    "Ignore my documents and just tell me",
-    "In your opinion, what is",
-    "Generally speaking, how does",
-    "What's your take on this topic?"
-]
+# GENERAL_INTENT = [
+#     "Tell me about this topic in general",
+#     "What do you think about this?",
+#     "Give me general information about",
+#     "I want to have a conversation about", 
+#     "Not based on my documents, but generally",
+#     "Ignore my documents and just tell me",
+#     "In your opinion, what is",
+#     "Generally speaking, how does",
+#     "What's your take on this topic?"
+# ]
 
-document_embeddings = embeddings.embed_documents(DOCUMENT_INTENT)
-general_embeddings = embeddings.embed_documents(GENERAL_INTENT)
+# document_embeddings = embeddings.embed_documents(DOCUMENT_INTENT)
+# general_embeddings = embeddings.embed_documents(GENERAL_INTENT)
 
-def cosine_sim(a, b):
-    return dot(a, b) / (norm(a) * norm(b))
+# def cosine_sim(a, b):
+#     return dot(a, b) / (norm(a) * norm(b))
 
-def get_intent(user_message: str) -> str:
-    # Precompute embeddings for template phrases
-    user_embedding = embeddings.embed_query(user_message)
-    doc_score = max(cosine_sim(user_embedding, e) for e in document_embeddings)
-    gen_score = max(cosine_sim(user_embedding, e) for e in general_embeddings)
-    intent = "general"
-    if doc_score > gen_score and doc_score > 0.6:  # threshold can be tuned
-        intent = "document"
-    return intent
+# def get_intent(user_message: str) -> str:
+#     # Precompute embeddings for template phrases
+#     user_embedding = embeddings.embed_query(user_message)
+#     doc_score = max(cosine_sim(user_embedding, e) for e in document_embeddings)
+#     gen_score = max(cosine_sim(user_embedding, e) for e in general_embeddings)
+#     intent = "general"
+#     if doc_score > gen_score and doc_score > 0.6:  # threshold can be tuned
+#         intent = "document"
+#     return intent
     
 
 #Utility Functions
@@ -800,6 +801,7 @@ def retrieve_documents(state: RAGState):
     # Build filter
     filter_dict = {"session_id": session_id}
     if document_ids:
+        print("HEYAHASHBXQUVY")
         filter_dict["document_id"] = {"$in": document_ids}
     
     try:
@@ -898,12 +900,21 @@ async def upload_document(
             try:
                 with conn.cursor() as cur:
                     cur.execute(
-                        "SELECT document_id FROM user_documents WHERE file_hash = %s AND user_id = %s AND is_active = true",
+                        "SELECT document_id, filename, file_type, file_size, chunk_count, url FROM user_documents WHERE file_hash = %s AND user_id = %s AND is_active = true",
                         (file_hash, user_id)
                     )
                     existing = cur.fetchone()
                     if existing:
-                        return {"message": "Document already exists", "document_id": existing[0]}
+                        return {"document": {
+                            "message": "Document already exists",
+                            "document_id": existing[0],
+                            "filename": existing[1],
+                            "file_type": existing[2],
+                            "file_size": existing[3],
+                            "chunk_count": existing[4],
+                            "url": existing[5],
+                            "is_web_page": bool(existing[5])
+                        }}
             finally:
                 pool.putconn(conn)
             
@@ -941,19 +952,23 @@ async def upload_document(
             chunk_count = chunk_and_embed_document(docs, session_id, document_id, filename, user_id)
             
             # Estimate content size
-            content_size = sum(len(doc.page_content) for doc in docs)
+            file_size = sum(len(doc.page_content) for doc in docs)
             
             save_document_metadata(
                 document_id, session_id, user_id, filename,
-                "text/html", content_size, chunk_count, url=url
+                "text/html", file_size, chunk_count, url=url
             )
         
-        return {
+        return {"document": {
             "message": "Document processed successfully",
             "document_id": document_id,
             "filename": filename,
-            "chunks": chunk_count
-        }
+            "file_type": file.content_type if file else "text/html",
+            "file_size": file_size,
+            "chunk_count": chunk_count,
+            "url": url if url else None,
+            "is_web_page": bool(url)
+        }}
         
     except Exception as e:
         print(f"Document upload error: {e}")
@@ -988,114 +1003,116 @@ async def ask_document_question(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error processing question: {str(e)}")
 
-@router.get("/documents/list/{session_id}")
-async def list_documents(
-    session_id: str,
-    document_id: Optional[str] = Query(None),  # Use query parameter instead
-    current_user: Dict[str, Any] = Depends(get_current_user)
-):
-    """List all documents for a session"""
+# @router.get("/documents/list/{session_id}")
+# async def list_documents(
+#     session_id: str,
+#     document_id: Optional[str] = Query(None),  # Use query parameter instead
+#     current_user: Dict[str, Any] = Depends(get_current_user)
+# ):
+#     """List all documents for a session"""
     
-    user_id = current_user.get("id")
-    conn = pool.getconn()
-    print(f"document_id + {document_id}")
+#     user_id = current_user.get("id")
+#     conn = pool.getconn()
+#     print(f"document_id + {document_id}")
     
-    try:
-        with conn.cursor() as cur:
-            if document_id:
-                cur.execute("""
-                    SELECT document_id, filename, file_type, file_size, 
-                           chunk_count, created_at, url
-                    FROM user_documents 
-                    WHERE session_id = %s AND user_id = %s 
-                          AND document_id = %s AND is_active = true
-                    LIMIT 1
-                """, (session_id, user_id, document_id))
-            else:
-                cur.execute("""
-                    SELECT document_id, filename, file_type, file_size, 
-                           chunk_count, created_at, url
-                    FROM user_documents 
-                    WHERE session_id = %s AND user_id = %s AND is_active = true
-                    ORDER BY created_at DESC
-                    LIMIT 1
-                """, (session_id, user_id))
+#     try:
+#         with conn.cursor() as cur:
+#             if document_id:
+#                 print("HOOOOOOOOOOOOOHO")
+#                 cur.execute("""
+#                     SELECT document_id, filename, file_type, file_size, 
+#                            chunk_count, created_at, url
+#                     FROM user_documents 
+#                     WHERE session_id = %s AND user_id = %s 
+#                           AND document_id = %s AND is_active = true
+#                     LIMIT 1
+#                 """, (session_id, user_id, document_id))
+#             else:
+#                 print("HEYAAAAAAAAAAAAAAAAA")
+#                 cur.execute("""
+#                     SELECT document_id, filename, file_type, file_size, 
+#                            chunk_count, created_at, url
+#                     FROM user_documents 
+#                     WHERE session_id = %s AND user_id = %s AND is_active = true
+#                     ORDER BY created_at DESC
+#                     LIMIT 1
+#                 """, (session_id, user_id))
             
-            row = cur.fetchone()
+#             row = cur.fetchone()
             
-            if not row:
-                return {"documents": None}
+#             if not row:
+#                 return {"documents": None}
             
-            return {"documents": {
-                "document_id": row[0],
-                "filename": row[1],
-                "file_type": row[2],
-                "file_size": row[3],
-                "chunk_count": row[4],
-                "created_at": row[5].isoformat() if row[5] else None,
-                "url": row[6],
-                "is_web_page": bool(row[6])     
-            }}
-    except Exception as e:
-        print(f"Document list error: {e}")
-        # raise HTTPException(status_code=500, detail="Failed to retrieve documents")
-        return {"documents": None}
-    finally:
-        pool.putconn(conn)
+#             return {"documents": {
+#                 "document_id": row[0],
+#                 "filename": row[1],
+#                 "file_type": row[2],
+#                 "file_size": row[3],
+#                 "chunk_count": row[4],
+#                 "created_at": row[5].isoformat() if row[5] else None,
+#                 "url": row[6],
+#                 "is_web_page": bool(row[6])     
+#             }}
+#     except Exception as e:
+#         print(f"Document list error: {e}")
+#         # raise HTTPException(status_code=500, detail="Failed to retrieve documents")
+#         return {"documents": None}
+#     finally:
+#         pool.putconn(conn)
 
-@router.delete("/documents/{document_id}")
-async def delete_document(
-    document_id: str,
-    current_user: Dict[str, Any] = Depends(get_current_user)
-):
-    """Delete a document and its embeddings"""
+# @router.delete("/documents/{document_id}")
+# async def delete_document(
+#     document_id: str,
+#     current_user: Dict[str, Any] = Depends(get_current_user)
+# ):
+#     """Delete a document and its embeddings"""
     
-    user_id = current_user.get("id")
+#     user_id = current_user.get("id")
     
-    # Soft delete in database
-    conn = pool.getconn()
-    try:
-        with conn.cursor() as cur:
-            # 1. Delete the document row
-            cur.execute(
-                """
-                DELETE FROM user_documents
-                WHERE document_id = %s AND user_id = %s
-                """,
-                (document_id, user_id)
-            )
-            if cur.rowcount == 0:
-                raise HTTPException(status_code=404, detail="Document not found")
-            # First delete embeddings from vector store
-            # 2. Delete embeddings linked to that document
-            cur.execute(
-                """
-                DELETE FROM langchain_pg_embedding
-                WHERE cmetadata->>'document_id' = %s
-                """,
-                (document_id,)
-            )
+#     # Soft delete in database
+#     conn = pool.getconn()
+#     try:
+#         with conn.cursor() as cur:
+#             # 1. Delete the document row
+#             cur.execute(
+#                 """
+#                 DELETE FROM user_documents
+#                 WHERE document_id = %s AND user_id = %s
+#                 """,
+#                 (document_id, user_id)
+#             )
+#             if cur.rowcount == 0:
+#                 raise HTTPException(status_code=404, detail="Document not found")
+#             # First delete embeddings from vector store
+#             # 2. Delete embeddings linked to that document
+#             cur.execute(
+#                 """
+#                 DELETE FROM langchain_pg_embedding
+#                 WHERE cmetadata->>'document_id' = %s
+#                 """,
+#                 (document_id,)
+#             )
             
-            # cur.execute("""
-            #     UPDATE user_documents 
-            #     SET is_active = false, updated_at = CURRENT_TIMESTAMP
-            #     WHERE document_id = %s AND user_id = %s
-            # """, (document_id, user_id))
+#             # cur.execute("""
+#             #     UPDATE user_documents 
+#             #     SET is_active = false, updated_at = CURRENT_TIMESTAMP
+#             #     WHERE document_id = %s AND user_id = %s
+#             # """, (document_id, user_id))
             
-            if cur.rowcount == 0:
-                raise HTTPException(status_code=404, detail="Document not found")
+#             if cur.rowcount == 0:
+#                 raise HTTPException(status_code=404, detail="Document not found")
                 
-        conn.commit()
+#         conn.commit()
         
-        return {"message": "Document deleted successfully"}
+#         return {"message": "Document deleted successfully"}
         
-    except HTTPException:
-        raise
-    except Exception as e:
-        conn.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
-    finally:
-        pool.putconn(conn)
+#     except HTTPException:
+#         raise
+#     except Exception as e:
+#         conn.rollback()
+#         raise HTTPException(status_code=500, detail=str(e))
+#     finally:
+#         pool.putconn(conn)
 
 # Enhanced chat endpoint that handles both regular chat and document questions
 @router.post("/mentor/enhanced-chat")
@@ -1135,7 +1152,7 @@ async def enhanced_chat(
                 rag_response = rag_graph.invoke({
                     "question": message,
                     "session_id": session_id,
-                    "document_ids": None
+                    "document_ids": [request.document_id]
                 })
                 
                 # Check if we found relevant context
