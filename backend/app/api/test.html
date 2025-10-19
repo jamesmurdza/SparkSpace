@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chat App</title>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+
+<h2>Chat App</h2>
+
+<!-- User input -->
+<label>Your User ID: <input id="userId" /></label>
+<button onclick="loadRooms()">Load My Rooms</button>
+<br/><br/>
+
+<!-- Room creation -->
+<h3>Create Room</h3>
+<label>Room Name (optional for 1-to-1): <input id="roomName" /></label><br/>
+<label>Is Group: <input type="checkbox" id="isGroup" /></label><br/>
+<label>User IDs (comma-separated): <input id="userIds" placeholder="user1,user2,user3" /></label><br/>
+<button onclick="createRoom()">Create Room</button><br/><br/>
+
+<!-- Add users to group -->
+<h3>Add Users to Group</h3>
+<label>Room ID: <input id="addRoomId" /></label><br/>
+<label>New User IDs (comma-separated): <input id="addUserIds" /></label><br/>
+<button onclick="addUsers()">Add Users</button><br/><br/>
+
+<!-- Rooms list -->
+<h3>My Rooms</h3>
+<ul id="rooms"></ul>
+
+<!-- Chat box -->
+<div id="chatBox" style="display:none;">
+    <h3 id="currentRoomName"></h3>
+    <div style="border:1px solid #ccc; padding:10px; height:300px; overflow-y:scroll;" id="messageContainer">
+        <ul id="messages"></ul>
+    </div>
+    <label>Message: <input id="msg" /></label>
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+const socket = io("http://127.0.0.1:8000"); // backend URL
+let currentRoomId = null;
+let userId = null;
+
+socket.on("connect", () => console.log("Connected:", socket.id));
+
+// Listen for new messages
+socket.on("message", (data) => {
+    if (currentRoomId && data.room_id == currentRoomId) {
+        displayMessage(data.sender_id, data.text);
+    }
+});
+
+// -------------------- Functions --------------------
+function displayMessage(sender, text) {
+    const ul = document.getElementById("messages");
+    const li = document.createElement("li");
+    li.textContent = sender + ": " + text;
+    ul.appendChild(li);
+    // Auto-scroll to bottom
+    const container = document.getElementById("messageContainer");
+    container.scrollTop = container.scrollHeight;
+}
+
+async function loadRooms() {
+    userId = document.getElementById("userId").value;
+    if (!userId) return alert("Enter User ID");
+
+    const res = await fetch(`http://127.0.0.1:8000/user_rooms/${userId}`);
+    const rooms = await res.json();
+    const roomsList = document.getElementById("rooms");
+    roomsList.innerHTML = "";
+
+    rooms.forEach(room => {
+        const li = document.createElement("li");
+        li.textContent = room.is_group ? `[Group] ${room.name}` : `[1-to-1] Room ${room.room_id}`;
+        li.style.cursor = "pointer";
+        li.onclick = () => selectRoom(room);
+        roomsList.appendChild(li);
+    });
+}
+
+async function createRoom() {
+    userId = document.getElementById("userId").value;
+    if (!userId) return alert("Enter User ID");
+
+    const name = document.getElementById("roomName").value;
+    const isGroup = document.getElementById("isGroup").checked;
+    const userIds = document.getElementById("userIds").value.split(",").map(u => u.trim());
+
+    if (!userIds.includes(userId)) userIds.push(userId); // Add self
+
+    const res = await fetch("http://127.0.0.1:8000/create_room", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name, is_group: isGroup, user_ids: userIds})
+    });
+    const data = await res.json();
+    alert("Room created with ID: " + data.room_id);
+    loadRooms(); // Refresh rooms
+}
+
+async function addUsers() {
+    const room_id = parseInt(document.getElementById("addRoomId").value);
+    const user_ids = document.getElementById("addUserIds").value.split(",").map(u => u.trim());
+
+    const res = await fetch("http://127.0.0.1:8000/add_users_to_room", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({room_id, user_ids})
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadRooms();
+}
+
+function selectRoom(room) {
+    currentRoomId = room.room_id;
+    document.getElementById("chatBox").style.display = "block";
+    document.getElementById("currentRoomName").textContent = room.is_group ? room.name : `1-to-1 Room ${room.room_id}`;
+    const ul = document.getElementById("messages");
+    ul.innerHTML = ""; // Clear previous messages
+
+    // Join Socket.IO room
+    socket.emit("join_room", {room_id: currentRoomId, user_id: userId});
+
+    // Load past messages
+    fetch(`http://127.0.0.1:8000/messages/${currentRoomId}`)
+        .then(res => res.json())
+        .then(messages => {
+            messages.forEach(m => displayMessage(m.sender_id, m.text));
+        });
+}
+
+function sendMessage() {
+    const text = document.getElementById("msg").value;
+    if (!currentRoomId || !text) return;
+
+    // Display instantly
+    displayMessage(userId, text);
+
+    // Emit to backend
+    socket.emit("send_message", {room_id: currentRoomId, sender_id: userId, text});
+    document.getElementById("msg").value = "";
+}
+</script>
+</body>
+</html>
