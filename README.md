@@ -1,60 +1,59 @@
 # SparkSpace
 
-Your Shortcut to Smarter, Faster Learning - An AI-powered collaborative learning platform that transforms study materials into interactive mindmaps, provides AI mentorship, and connects learners worldwide.
+A collaborative learning platform with mind map generation, real-time chat with auto-translation, and AI tutoring assistance.
 
-## Features
+## What It Does
 
 ### Mind Map Generator
-Transform your study materials into visual, interactive mind maps:
-- Upload PDFs, documents, or files
-- Paste URLs to web content or YouTube videos
-- AI-powered content extraction and visualization
-- Export mind maps as PNG images
+Generates visual mind maps from uploaded content:
+- Accepts PDF files, documents, and other file uploads
+- Supports URL input (web pages, YouTube videos)
+- Backend uses AI to extract key concepts and relationships
+- Returns a PNG image of the generated mind map
+- Users can download the result
 
 ### Study Chat
-Connect with learners worldwide without language barriers:
-- Real-time messaging with study groups and friends
-- **Auto-translate feature** - Messages are automatically translated to your preferred language
-- Create and join study groups
-- Emoji picker and file sharing support
+Group and direct messaging with automatic translation:
+- Users can create study groups or chat with friends
+- Auto-translate toggle converts incoming messages to the user's language
+- Supports emoji picker and file attachments
+- Messages display sender info, timestamps, and translation status
 
 ### AI Mentor
-Get personalized guidance, not just answers:
-- AI-powered tutoring with multiple learning modes
-- Guide-only mode for hints and direction
-- Full answer mode for comprehensive explanations
-- Learning mode for step-by-step understanding
+Chat interface for asking questions with AI assistance:
+- Sends user questions to backend AI service
+- Uses RAG (Retrieval-Augmented Generation) for context-aware responses
+- Supports multiple AI providers (OpenAI, Gemini, Groq)
 
 ## Tech Stack
 
 ### Frontend
-- **Framework:** Next.js 15 with React 19
-- **Styling:** Tailwind CSS 4
-- **Language:** TypeScript
-- **UI Components:** Lucide React icons
-- **Authentication:** Supabase Auth
-- **Mind Map Visualization:** React Flow
-- **Export:** html2canvas, jsPDF
+- Next.js 15 / React 19
+- TypeScript
+- Tailwind CSS 4
+- Supabase Auth for user authentication
+- React Flow for mind map visualization
+- html2canvas / jsPDF for exports
 
 ### Backend
-- **Framework:** FastAPI
-- **Database:** PostgreSQL (via Supabase), MongoDB
-- **Cache/Queue:** Redis, Celery
-- **AI Integration:** OpenAI, Google Gemini, Groq
-- **Authentication:** Supabase, FastAPI Users
+- FastAPI (Python)
+- PostgreSQL via Supabase
+- MongoDB for document storage
+- Redis + Celery for background tasks
+- OpenAI, Google Gemini, Groq APIs for AI features
 
-## Getting Started
+## Setup
 
 ### Prerequisites
 - Node.js 18+
 - Python 3.11+
-- Redis (for background tasks)
-- MongoDB (for data storage)
-- Supabase account (for auth and database)
+- Redis
+- MongoDB
+- Supabase account
 
 ### Environment Variables
 
-Create a `.env` file in the `backend` directory:
+Backend (`.env` in `backend/`):
 
 ```env
 OPENAI_API_KEY=your_openai_api_key
@@ -67,32 +66,30 @@ MONGO_URI=your_mongodb_uri
 REDIS_URL=your_redis_url
 ```
 
-Create a `.env.local` file in the `frontend` directory:
+Frontend (`.env.local` in `frontend/`):
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-### Installation
+### Running Locally
 
-#### Backend
-
+Backend:
 ```bash
 cd backend
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-#### Frontend
-
+Frontend:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The frontend will be available at `http://localhost:3000` and the backend API at `http://localhost:8000`.
+Frontend runs on `http://localhost:3000`, backend API on `http://localhost:8000`.
 
 ## API Endpoints
 
@@ -100,42 +97,42 @@ The frontend will be available at `http://localhost:3000` and the backend API at
 |----------|--------|-------------|
 | `/` | GET | Health check |
 | `/health` | GET | API health status |
-| `/api/generate-mindmap` | POST | Generate mind map from file or URL |
-| `/api/*` | - | RAG (Retrieval-Augmented Generation) endpoints |
-| `/chat/*` | - | Real-time chat endpoints |
+| `/api/generate-mindmap` | POST | Accepts file or URL, returns mind map PNG |
+| `/api/*` | - | RAG endpoints for AI mentor |
+| `/chat/*` | - | Chat messaging endpoints |
 
 ## Project Structure
 
 ```
 SparkSpace/
-├── frontend/                 # Next.js frontend application
+├── frontend/
 │   ├── app/
-│   │   ├── ai-mentor/       # AI Mentor chat interface
-│   │   ├── chat/            # Study chat with auto-translate
-│   │   ├── mindmaps/        # Mind map generator
-│   │   ├── signup/          # User registration
-│   │   └── components/      # Reusable React components
-│   ├── lib/                 # Utility libraries
-│   └── public/              # Static assets
-├── backend/                  # FastAPI backend application
+│   │   ├── ai-mentor/       # AI chat page
+│   │   ├── chat/            # Study chat page
+│   │   ├── mindmaps/        # Mind map generator page
+│   │   ├── signup/          # Registration page
+│   │   └── components/      # Shared React components
+│   ├── lib/                 # Supabase client, utilities
+│   └── public/              # Static assets (icons, images)
+├── backend/
 │   ├── app/
-│   │   ├── api/             # API route handlers
-│   │   ├── auth/            # Authentication logic
-│   │   ├── core/            # Core configuration
-│   │   ├── services/        # Business logic services
-│   │   └── tasks/           # Celery background tasks
-│   └── temp_images/         # Temporary image storage
+│   │   ├── api/             # Route handlers
+│   │   ├── auth/            # Auth logic
+│   │   ├── core/            # Config
+│   │   ├── services/        # Business logic
+│   │   └── tasks/           # Celery tasks
+│   └── temp_images/         # Temp storage for generated images
 └── README.md
 ```
 
 ## Contributing
 
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
+2. Create a feature branch (`git checkout -b feature/your-feature`)
+3. Commit changes (`git commit -m 'Add your feature'`)
+4. Push to branch (`git push origin feature/your-feature`)
 5. Open a Pull Request
 
 ## License
 
-This project is licensed under the ISC License.
+ISC License
